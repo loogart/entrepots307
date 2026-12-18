@@ -4,8 +4,8 @@ import json
 import re
 
 BASE = 'https://entrepots307.com'
-FR = ['index.html','nos-entrepots/index.html','reservation-en-ligne/index.html','faq/index.html','conseils/index.html','contact/index.html']
-EN = ['en/index.html','en/our-warehouses/index.html','en/online-booking/index.html','en/faq/index.html','en/tips/index.html','en/contact/index.html']
+FR = ['index.html','nos-entrepots/index.html','reservation-en-ligne/index.html','faq/index.html','conseils/index.html','contact/index.html','politique-de-confidentialite/index.html']
+EN = ['en/index.html','en/our-warehouses/index.html','en/online-booking/index.html','en/faq/index.html','en/tips/index.html','en/contact/index.html','en/privacy-policy/index.html']
 META = {
  'fr': [
   ('Entreposage à Cantley | Entrepôts 307', 'Plus de 300 unités en béton à Cantley : mini-entrepôts chauffés ou non, garages commerciaux et entreposage de motos. Accès sécurisé et réservation en ligne.'),
@@ -13,7 +13,8 @@ META = {
   ('Réservation d’entreposage en ligne | Entrepôts 307', 'Réservez votre espace d’entreposage à Cantley avec notre système Anemone. Consultez les étapes et les conditions de location avant de réserver.'),
   ('FAQ sur l’entreposage à Cantley | Entrepôts 307', 'Trouvez les réponses sur nos unités, les contrats de location, l’accès sécurisé et la réservation chez Entrepôts 307, au 16, rue Burke à Cantley.'),
   ('Conseils pour bien entreposer vos biens | Entrepôts 307', 'Préparez, protégez et organisez vos biens avant l’entreposage. Nos conseils pratiques pour profiter de votre unité chez Entrepôts 307 à Cantley.'),
-  ('Nous joindre à Cantley | Entrepôts 307', 'Contactez Entrepôts 307 au 819 593-4784 ou à info@entrepots307.com. Retrouvez nos coordonnées au 16, rue Burke, Cantley, Québec, J8V 3L5.')
+  ('Nous joindre à Cantley | Entrepôts 307', 'Contactez Entrepôts 307 au 819 593-4784 ou à info@entrepots307.com. Retrouvez nos coordonnées au 16, rue Burke, Cantley, Québec, J8V 3L5.'),
+  ('Politique de confidentialité | Entrepôts 307', 'Découvrez comment Entrepôts 307 recueille, utilise et conserve vos renseignements personnels, ainsi que vos droits et les coordonnées du responsable de la confidentialité.')
  ],
  'en': [
   ('Self-storage in Cantley, Québec | Entrepôts 307', 'Over 300 concrete storage units in Cantley: heated and unheated mini-storage, commercial garages and motorcycle storage. Secure access and online booking.'),
@@ -21,7 +22,8 @@ META = {
   ('Book storage online in Cantley | Entrepôts 307', 'Reserve your storage space in Cantley through our Anemone booking system. Review the booking steps and rental terms before reserving your unit.'),
   ('Storage questions answered | Entrepôts 307 FAQ', 'Find answers about storage units, rental agreements, secure access and online booking at Entrepôts 307, 16 rue Burke in Cantley, Québec.'),
   ('Practical storage and packing tips | Entrepôts 307', 'Prepare, protect and organize your belongings before storage. Practical tips to make the most of your storage unit at Entrepôts 307 in Cantley.'),
-  ('Contact our Cantley storage facility | Entrepôts 307', 'Contact Entrepôts 307 at 819 593-4784 or info@entrepots307.com. Find our storage facility at 16 rue Burke, Cantley, Québec, J8V 3L5.')
+  ('Contact our Cantley storage facility | Entrepôts 307', 'Contact Entrepôts 307 at 819 593-4784 or info@entrepots307.com. Find our storage facility at 16 rue Burke, Cantley, Québec, J8V 3L5.'),
+  ('Privacy policy | Entrepôts 307', 'Learn how Entrepôts 307 collects, uses and retains personal information, your privacy rights, and how to contact the person responsible for privacy.')
  ]
 }
 

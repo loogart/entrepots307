@@ -6,7 +6,7 @@ import re, os, json
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT
 SOURCE=ROOT/'_source/legacy'
-from seo import head as seo_head, tracking
+from seo import head as seo_head, tracking, FR, EN
 def strip_emojis(s):return re.sub(r'[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]', '', s)
 VOID={'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
 class Node:
@@ -32,7 +32,14 @@ class Parser(HTMLParser):
   for i in range(len(self.stack)-1,0,-1):
    if self.stack[i].tag==t:self.stack=self.stack[:i];break
  def handle_data(self,d):self.stack[-1].children.append(d)
-def parse(path):return Parser((SOURCE/path).read_text()).root
+PRIVACY={'politique-de-confidentialite/index.html':'privacy-fr.html','en/privacy-policy/index.html':'privacy-en.html'}
+def parse(path):
+ if path in PRIVACY:
+  return Parser('<div id="div_block-1-42">'+(ROOT/'_source/content'/PRIVACY[path]).read_text()+'</div>').root
+ return Parser((SOURCE/path).read_text()).root
+def tracking_source(path):
+ original=('en/index.html' if path.startswith('en/') else 'index.html') if path in PRIVACY else path
+ return (SOURCE/original).read_text()
 def tx(n):return escape(n.text().strip()) if n else ''
 def inner(n):return ''.join(render(c) for c in n.children) if n else ''
 def render(n):
@@ -60,8 +67,8 @@ def feature_icon(i):
  '<path d="M3 4h18v16H3zM3 9h18M3 15h18M9 4v5m6 0v6m-6 0v5"/>'
  ]
  return f'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">{paths[i]}</svg>'
-pages=['index.html','nos-entrepots/index.html','reservation-en-ligne/index.html','faq/index.html','conseils/index.html','contact/index.html','en/index.html','en/our-warehouses/index.html','en/online-booking/index.html','en/faq/index.html','en/tips/index.html','en/contact/index.html']
-fr=pages[:6];en=pages[6:]
+pages=FR+EN
+fr=FR;en=EN
 def url(path,current):return '/'+path.removesuffix('index.html')
 def asset(name,current):
  if name.endswith('.jpg') and (ROOT/'assets/site'/name.replace('.jpg','.webp')).is_file():name=name.replace('.jpg','.webp')
@@ -91,14 +98,14 @@ def header(current,english):
  routes=en if english else fr
  labels=['Home','Our Warehouses','Online booking','FAQ','Tips','Contact'] if english else ['Accueil','Nos entrepôts','Réservation en ligne','FAQ','Conseils','Nous joindre']
  other=fr[en.index(current)] if english else en[fr.index(current)]
- nav=''.join(f'<a href="{url(p,current)}"'+(' aria-current="page"' if p==current else '')+f'>{labels[i]}</a>' for i,p in enumerate(routes) if i not in [0,2])
+ nav=''.join(f'<a href="{url(p,current)}"'+(' aria-current="page"' if p==current else '')+f'>{labels[i]}</a>' for i,p in enumerate(routes) if i not in [0,2] and i<6)
  portal='https://www.anemonestorage.com/login.aspx?PartenaireID=82efa877-8719-4c28-a57a-1492a3f2f470&Langue='+('EN' if english else 'FR')
  return f'''<header class="site-header"><a class="brand" href="{url(routes[0],current)}" aria-label="Entrepôts 307 — {labels[0]}"><img src="{asset('logo-horizontal.svg',current)}" width="1168" height="433" alt="Entrepôts 307"></a><nav class="desktop-nav" aria-label="{'Main navigation' if english else 'Navigation principale'}">{nav}</nav><div class="header-actions"><a class="language" href="{url(other,current)}" lang="{'fr' if english else 'en'}">{'FR' if english else 'EN'}</a>{button(labels[2],url(routes[2],current))}<button class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button></div><nav id="mobile-nav" class="mobile-nav" hidden>{nav}<a href="{escape(portal)}" target="_blank" rel="noopener">{'Customer portal' if english else 'Portail-client'}{ARROW}</a></nav></header>'''
 def footer(current,english,source):
  routes=en if english else fr
  a=source.find('span-354-42');b=source.find('span-435-42');c=source.find('span-393-42')
  portal='https://www.anemonestorage.com/login.aspx?PartenaireID=82efa877-8719-4c28-a57a-1492a3f2f470&Langue='+('EN' if english else 'FR')
- return f'''<section class="closing"><div><p class="eyebrow">{tx(a)}</p><h2>{tx(b)}</h2></div>{button(tx(c),url(routes[5],current),'dark-button')}</section><footer class="site-footer"><div class="footer-top"><a class="brand" href="{url(routes[0],current)}"><img src="{asset('logo-horizontal.svg',current)}" width="1168" height="433" alt="Entrepôts 307"></a><div class="footer-address">16, rue Burke<br>Cantley (Québec), J8V 3L5</div><div><a href="tel:8195934784">819 593-4784</a><a href="mailto:info@entrepots307.com">info@entrepots307.com</a></div></div><div class="footer-bottom"><span>© Entrepôts 307</span><a href="{escape(portal)}" target="_blank" rel="noopener">{'Customer portal' if english else 'Portail-client'}{ARROW}</a><a href="https://www.facebook.com/profile.php?id=61566193457096" target="_blank" rel="noopener">Facebook{ARROW}</a></div></footer>'''
+ return f'''<section class="closing"><div><p class="eyebrow">{tx(a)}</p><h2>{tx(b)}</h2></div>{button(tx(c),url(routes[5],current),'dark-button')}</section><footer class="site-footer"><div class="footer-top"><a class="brand" href="{url(routes[0],current)}"><img src="{asset('logo-horizontal.svg',current)}" width="1168" height="433" alt="Entrepôts 307"></a><div class="footer-address">16, rue Burke<br>Cantley (Québec), J8V 3L5</div><div><a href="tel:8195934784">819 593-4784</a><a href="mailto:info@entrepots307.com">info@entrepots307.com</a></div></div><div class="footer-bottom"><span>© Entrepôts 307</span><a href="{url(routes[6],current)}">{'Privacy policy' if english else 'Confidentialité'}</a><a href="{escape(portal)}" target="_blank" rel="noopener">{'Customer portal' if english else 'Portail-client'}{ARROW}</a><a href="https://www.facebook.com/profile.php?id=61566193457096" target="_blank" rel="noopener">Facebook{ARROW}</a></div></footer>'''
 def unit_icon(kind):
  paths={
  'commercial':'<path d="M4 21V7l8-4 8 4v14M4 10h16M8 21v-7h8v7M8 17h8"/>',
@@ -235,10 +242,10 @@ def subpage(source,current,english):
  return head+'<section class="section contact-layout"><div class="contact-content">'+''.join(cleaned(n,current) for n in sections)+f'</div><div class="contact-photo"><img src="{asset("contact-facility-locks.jpg",current)}" width="1536" height="1024" alt="Entrepôts 307, Cantley"></div></section>'
 for current in pages:
  source=parse(current);english=current.startswith('en/');ishome=current in ['index.html','en/index.html']
- main=home(source,current,english) if ishome else subpage(source,current,english)
- title=source.all(lambda n:n.tag=='title')[0].text()
- tracking_head,tracking_body=tracking((SOURCE/current).read_text())
- html=f'''<!doctype html><html lang="{'en-CA' if english else 'fr-CA'}"><head>{seo_head(current,source,asset)}{tracking_head}</head><body class="{'home' if ishome else 'inner-page'}{' booking-page' if current in ['reservation-en-ligne/index.html','en/online-booking/index.html'] else ''}">{tracking_body}<a class="skip-link" href="#main">{'Skip to content' if english else 'Aller au contenu'}</a>{header(current,english)}<main id="main">{main}</main>{footer(current,english,source)}</body></html>'''
+ main=('<article class="section legal-document">'+inner(source.find('div_block-1-42'))+'</article>') if current in PRIVACY else (home(source,current,english) if ishome else subpage(source,current,english))
+ footer_source=parse('en/index.html' if english else 'index.html') if current in PRIVACY else source
+ tracking_head,tracking_body=tracking(tracking_source(current))
+ html=f'''<!doctype html><html lang="{'en-CA' if english else 'fr-CA'}"><head>{seo_head(current,source,asset)}{tracking_head}</head><body class="{'home' if ishome else 'inner-page'}{' booking-page' if current in ['reservation-en-ligne/index.html','en/online-booking/index.html'] else ''}{' legal-page' if current in PRIVACY else ''}">{tracking_body}<a class="skip-link" href="#main">{'Skip to content' if english else 'Aller au contenu'}</a>{header(current,english)}<main id="main">{main}</main>{footer(current,english,footer_source)}</body></html>'''
  # Reserve image dimensions to reduce layout shifts, without altering approved crops.
  dimensions=json.loads((ROOT/'_source/media-dimensions.json').read_text())
  def image_size(match):
@@ -256,11 +263,11 @@ ET.register_namespace('', 'http://www.sitemaps.org/schemas/sitemap/0.9')
 ET.register_namespace('xhtml', 'http://www.w3.org/1999/xhtml')
 ns='http://www.sitemaps.org/schemas/sitemap/0.9'
 sitemap=ET.Element('{'+ns+'}urlset')
-for fr,en in zip(FR,EN):
- for current in (fr,en):
+for fr_page,en_page in zip(FR,EN):
+ for current in (fr_page,en_page):
   node=ET.SubElement(sitemap,'{'+ns+'}url')
   ET.SubElement(node,'{'+ns+'}loc').text=absolute(current)
-  for lang,target in [('fr-CA',fr),('en-CA',en),('x-default',fr)]:
+  for lang,target in [('fr-CA',fr_page),('en-CA',en_page),('x-default',fr_page)]:
    ET.SubElement(node,'{http://www.w3.org/1999/xhtml}link',rel='alternate',hreflang=lang,href=absolute(target))
 ET.ElementTree(sitemap).write(OUT/'sitemap.xml',encoding='utf-8',xml_declaration=True)
-print('Built 12 bilingual production pages and sitemap.')
+print(f'Built {len(pages)} bilingual production pages and sitemap.')

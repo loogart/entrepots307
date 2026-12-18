@@ -45,7 +45,7 @@ for page in build.pages:
     alternates={n.a['hreflang']:n.a['href'] for n in one('link','rel','alternate')}
     i=(EN if page in EN else FR).index(page)
     assert alternates=={'fr-CA':absolute(FR[i]),'en-CA':absolute(EN[i]),'x-default':absolute(FR[i])}
-    for snippet in tracking((build.SOURCE/page).read_text()):
+    for snippet in tracking(build.tracking_source(page)):
         assert snippet and snippet in raw, (page,'Tracking changed')
     assert raw.count("fbq('init', '1455636772776328')")==1 or raw.count("fbq('init','1455636772776328')")==1
     assert '/redesign/' not in raw and 'temp-site.link' not in raw
@@ -89,6 +89,11 @@ for page in build.pages:
         assert len(photos)==5 and len({n.a['src'] for n in photos})==5
         assert len(generated.all(lambda n:n.cls('unit-symbol')))==6
         assert len(generated.all(lambda n:n.cls('unit-motorcycle')))==1
+    privacy_link='/en/privacy-policy/' if page.startswith('en/') else '/politique-de-confidentialite/'
+    assert generated.all(lambda n:n.tag=='a' and n.a.get('href')==privacy_link)
+    if page in build.PRIVACY:
+        assert 'Alexandre Silva' in actual and '2026-12-18' in raw
+        assert len(generated.all(lambda n:n.tag=='h2' and n.parent.tag=='article'))==7
     print('PASS',page)
 assert not errors, errors
 print('PASS: source copy retained; local links/assets resolved; booking partner and languages correct.')
